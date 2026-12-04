@@ -1012,14 +1012,31 @@ function renderGrid(){
       tile.appendChild(posEl);
       tile.appendChild(sub);
 
-      // Tap to open score modal for current player
-      tile.addEventListener('click',function(){
-        if(playerIndex===currentIdx)openScoreModal(playerIndex);
-      });
-      tile.addEventListener('touchend',function(e){
-        e.preventDefault();
-        if(playerIndex===currentIdx)openScoreModal(playerIndex);
-      },{passive:false});
+      // Bust / Score quick-action buttons on the current player's tile
+      if(isCurrent){
+        var btnRow=document.createElement('div');
+        btnRow.style.cssText='display:flex;gap:8px;padding:0 12px;width:100%;box-sizing:border-box;position:relative;z-index:2;margin-top:8px;';
+
+        var bustBtn=document.createElement('button');
+        bustBtn.textContent='BUST';
+        bustBtn.style.cssText='flex:1;padding:10px 4px;border-radius:10px;background:rgba(200,50,50,0.25);border:1.5px solid rgba(255,80,80,0.45);color:#f88;font-family:Cinzel,serif;font-size:11px;font-weight:700;letter-spacing:1.5px;';
+        bustBtn.addEventListener('click',function(e){e.stopPropagation();quickBust(playerIndex);});
+        bustBtn.addEventListener('touchend',function(e){e.stopPropagation();e.preventDefault();quickBust(playerIndex);},{passive:false});
+
+        var scoreBtn=document.createElement('button');
+        scoreBtn.textContent='SCORE';
+        scoreBtn.style.cssText='flex:1;padding:10px 4px;border-radius:10px;background:rgba(50,150,255,0.2);border:1.5px solid rgba(68,136,255,0.45);color:#7df;font-family:Cinzel,serif;font-size:11px;font-weight:700;letter-spacing:1.5px;';
+        scoreBtn.addEventListener('click',function(e){e.stopPropagation();openScoreModal(playerIndex);});
+        scoreBtn.addEventListener('touchend',function(e){e.stopPropagation();e.preventDefault();openScoreModal(playerIndex);},{passive:false});
+
+        btnRow.appendChild(bustBtn);
+        btnRow.appendChild(scoreBtn);
+        tile.appendChild(btnRow);
+
+        // Tile tap (outside buttons) also opens score modal
+        tile.addEventListener('click',function(){openScoreModal(playerIndex);});
+        tile.addEventListener('touchend',function(e){e.preventDefault();openScoreModal(playerIndex);},{passive:false});
+      }
 
       grid.appendChild(tile);
     })(pIdx,gridRow,gridCol,pos);
@@ -1173,6 +1190,13 @@ function openScoreModalUndo(entry){
   document.getElementById('sm-prev').textContent+=' — undoing: '+hint;
   smRefresh();
   document.getElementById('score-modal').classList.add('show');
+}
+
+function quickBust(pIdx){
+  // Directly bust the current player without opening the score modal
+  scorerAdvance(pIdx,0,true);
+  var bustName=players[pIdx]?players[pIdx].name:'';
+  showToast('💥 '+(bustName?bustName+' busted!':'Bust!'));
 }
 
 function scorerAdvance(pIdx,earned,isBust){
