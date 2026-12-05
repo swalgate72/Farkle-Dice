@@ -277,8 +277,9 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
   <!-- Player tile stack -->
   <div id="sc-stack"></div>
   <!-- Order confirm bar (shown before game starts) -->
-  <div id="order-confirm-bar" style="display:none;padding:12px;">
-    <button onclick="confirmTileOrder()" style="width:100%;padding:18px;border-radius:16px;background:linear-gradient(135deg,#2255cc,#4488ff);border:none;color:#fff;font-family:'Cinzel',serif;font-size:18px;font-weight:700;letter-spacing:3px;box-shadow:0 6px 28px rgba(68,136,255,0.5);">CONFIRM SEATS</button>
+  <div id="order-confirm-bar" style="display:none;flex-direction:column;gap:8px;padding:10px 12px 12px;">
+    <button onclick="confirmTileOrder()" style="width:100%;padding:16px;border-radius:14px;background:linear-gradient(135deg,#2255cc,#4488ff);border:none;color:#fff;font-family:'Cinzel',serif;font-size:15px;font-weight:700;letter-spacing:2px;box-shadow:0 4px 20px rgba(68,136,255,0.45);">TAP A PLAYER TO START</button>
+    <button onclick="confirmTileOrderRandom()" style="width:100%;padding:16px;border-radius:14px;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.75);font-family:'Cinzel',serif;font-size:15px;font-weight:700;letter-spacing:2px;">🎲 RANDOM STARTING PLAYER</button>
   </div>
   <!-- Score strip (hidden during order phase) -->
   <div id="score-strip" style="display:none;">
@@ -727,35 +728,88 @@ function startScorer(){
   showScreen('scorer');
   document.getElementById('sc-round-lbl').textContent='';
   document.getElementById('order-banner').style.display='block';
-  document.getElementById('order-confirm-bar').style.display='block';
+  document.getElementById('order-confirm-bar').style.display='flex';
   renderOrderGrid();
 }
 
 function confirmTileOrder(){
-  // Commit the drag order
+  // Commit the drag order and switch to "tap to pick starter" mode
   var reordered=playerOrder.map(function(i){return players[i];});
   players=reordered;
   orderingPhase=false;
   document.getElementById('order-banner').style.display='none';
   document.getElementById('order-confirm-bar').style.display='none';
-  // Show dealer pick screen
-  renderDealerGrid();
-  // Show rotate button only if a last-game dealer is stored and matches someone
-  var lastDealer=localStorage.getItem('farkle_last_dealer');
-  var rotateBtn=document.getElementById('dealer-rotate-btn');
-  if(lastDealer && players.length>1){
-    var match=players.findIndex(function(p){return p.name===lastDealer;});
-    if(match>=0){
-      var nextIdx=(match+1)%players.length;
-      rotateBtn.textContent='\uD83D\uDD04 NEXT FROM LAST GAME ('+players[nextIdx].name+')';
-      rotateBtn.style.display='block';
-    } else {
-      rotateBtn.style.display='none';
-    }
-  } else {
-    rotateBtn.style.display='none';
+  // Re-render tiles as tappable starter-pickers
+  renderPickStarterStack();
+  // Show the two action buttons
+  var bar=document.getElementById('order-confirm-bar');
+  bar.style.display='flex';
+}
+
+function confirmTileOrderRandom(){
+  // Commit order and pick random starter
+  if(orderingPhase){
+    var reordered=playerOrder.map(function(i){return players[i];});
+    players=reordered;
+    orderingPhase=false;
   }
-  showScreen('dealer-pick');
+  document.getElementById('order-banner').style.display='none';
+  document.getElementById('order-confirm-bar').style.display='none';
+  var idx=Math.floor(Math.random()*players.length);
+  startGameWithDealer(idx);
+}
+
+function renderPickStarterStack(){
+  var stack=document.getElementById('sc-stack');
+  stack.innerHTML='';
+  document.getElementById('sc-round-lbl').textContent='TAP WHO GOES FIRST';
+  players.forEach(function(p,idx){
+    var tile=document.createElement('div');
+    tile.className='sc-tile other';
+    tile.style.background=TILE_COLORS[idx%TILE_COLORS.length];
+    tile.style.cursor='pointer';
+
+    var left=document.createElement('div');
+    left.className='sc-tile-left';
+    var nameEl=document.createElement('div');
+    nameEl.className='sc-tile-name';
+    nameEl.textContent=p.name;
+    left.appendChild(nameEl);
+    var hint=document.createElement('div');
+    hint.className='sc-tile-sub';
+    hint.style.color='rgba(255,255,255,0.3)';
+    hint.textContent='tap to start';
+    left.appendChild(hint);
+
+    var right=document.createElement('div');
+    right.className='sc-tile-right';
+    var arrow=document.createElement('div');
+    arrow.style.cssText='font-size:22px;color:rgba(255,255,255,0.25);';
+    arrow.textContent='\u203A';
+    right.appendChild(arrow);
+
+    tile.appendChild(left);
+    tile.appendChild(right);
+
+    (function(i){
+      tile.addEventListener('click',function(){
+        document.getElementById('order-confirm-bar').style.display='none';
+        startGameWithDealer(i);
+      });
+      tile.addEventListener('touchend',function(e){
+        e.preventDefault();
+        document.getElementById('order-confirm-bar').style.display='none';
+        startGameWithDealer(i);
+      },{passive:false});
+    })(idx);
+
+    stack.appendChild(tile);
+  });
+  // Hide strip/buttons
+  var strip=document.getElementById('score-strip');
+  var btnRow=document.getElementById('btn-row');
+  if(strip) strip.style.display='none';
+  if(btnRow) btnRow.style.display='none';
 }
 
 function renderDealerGrid(){
@@ -1045,7 +1099,7 @@ function renderStack(){
   var strip=document.getElementById('score-strip');
   var btnRow=document.getElementById('btn-row');
   var orderBar=document.getElementById('order-confirm-bar');
-  var inGame=orderBar&&orderBar.style.display==='none';
+  var inGame=!orderingPhase;
   if(strip) strip.style.display=inGame?'flex':'none';
   if(btnRow) btnRow.style.display=inGame?'grid':'none';
 
