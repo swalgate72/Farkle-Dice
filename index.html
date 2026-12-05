@@ -58,13 +58,11 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
 /* SCORER STACK */
 #sc-stack{display:flex;flex-direction:column;flex:1;overflow:hidden;padding:6px 8px 4px;gap:4px;}
 .sc-tile{width:100%;border-radius:14px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;flex-shrink:0;}
-@keyframes tileSlideUp{from{transform:translateY(110%);opacity:0;}to{transform:translateY(0);opacity:1;}}
-@keyframes tileSlideOut{from{transform:translateY(0);opacity:1;}to{transform:translateY(-120%);opacity:0;}}
-@keyframes tileSlideDown{from{transform:translateY(0);}to{transform:translateY(var(--slide-dist));}}
-@keyframes tileSlideIn{from{transform:translateY(110%);opacity:0;}to{transform:translateY(0);opacity:1;}}
-.sc-tile.anim-out{animation:tileSlideOut 0.32s cubic-bezier(0.4,0,1,1) forwards;}
-.sc-tile.anim-shift{animation:tileSlideDown 0.32s cubic-bezier(0.4,0,0.2,1) forwards;}
-.sc-tile.anim-in{animation:tileSlideIn 0.38s cubic-bezier(0,0,0.2,1) forwards;animation-delay:0.28s;opacity:0;}
+@keyframes tilePop{0%{transform:scale(1);}40%{transform:scale(1.06);box-shadow:0 0 32px rgba(255,255,255,0.2);}100%{transform:scale(1);}}
+@keyframes tileShiftUp{from{transform:translateY(var(--slide-dist));}to{transform:translateY(0);}}
+.sc-tile.anim-pop{animation:tilePop 0.35s ease-out forwards;}
+.sc-tile.anim-travel{transition:transform 1.1s cubic-bezier(0.4,0,0.2,1),opacity 0.4s;position:relative;z-index:10;}
+.sc-tile.anim-shift-up{animation:tileShiftUp 0.6s cubic-bezier(0.4,0,0.2,1) forwards;}
 .sc-tile.current{border:2px solid rgba(100,180,255,0.6);box-shadow:0 0 28px rgba(68,136,255,0.3);min-height:88px;}
 .sc-tile.other{border:1px solid rgba(255,255,255,0.08);min-height:68px;opacity:0.82;}
 .sc-tile-left{display:flex;flex-direction:column;gap:3px;}
@@ -1044,27 +1042,41 @@ function renderStackAnimated(prevIdx){
   if(!stack||stack.children.length===0){renderStack();return;}
 
   var tiles=Array.from(stack.children);
-  var tileH=tiles[0]?tiles[0].offsetHeight+4:72; // height + gap
+  if(tiles.length<2){renderStack();return;}
 
-  // 1. Slide the top tile (prev player) upward and off
-  var outTile=tiles[0];
-  outTile.classList.add('anim-out');
+  // Measure positions before any change
+  var tileH=tiles[0].offsetHeight+4; // height + gap
+  var totalTravel=tileH*(tiles.length-1); // distance top tile travels to reach bottom
 
-  // 2. Slide every remaining tile up by one tile-height
-  for(var i=1;i<tiles.length;i++){
-    var t=tiles[i];
-    t.style.setProperty('--slide-dist','-'+tileH+'px');
-    t.classList.add('anim-shift');
-  }
+  var movingTile=tiles[0];
 
-  // 3. After slide-out, rebuild with new order (new current on top, prev at bottom)
+  // Phase 1 (0–350ms): pop/expand the moving tile
+  movingTile.classList.add('anim-pop');
+
+  // Phase 2 (350ms): translate it down to the bottom position, fade slightly
   setTimeout(function(){
-    renderStack();
-    // The last tile (prev player now at bottom) gets slide-in treatment
-    var newTiles=Array.from(stack.children);
-    var lastTile=newTiles[newTiles.length-1];
-    if(lastTile) lastTile.classList.add('anim-in');
-  }, 300);
+    movingTile.classList.remove('anim-pop');
+    movingTile.classList.add('anim-travel');
+    // Force reflow so transition fires
+    movingTile.getBoundingClientRect();
+    movingTile.style.transform='translateY('+totalTravel+'px)';
+    movingTile.style.opacity='0.55';
+    movingTile.style.zIndex='10';
+
+    // Phase 2b (500ms in): shift remaining tiles upward to fill the gap
+    setTimeout(function(){
+      for(var i=1;i<tiles.length;i++){
+        tiles[i].style.setProperty('--slide-dist','-'+tileH+'px');
+        tiles[i].classList.add('anim-shift-up');
+      }
+    }, 150);
+
+    // Phase 3 (1400ms): rebuild DOM cleanly with new order
+    setTimeout(function(){
+      renderStack();
+    }, 1050);
+
+  }, 350);
 }
 
 // ── Vertical stack renderer ───────────────────────────────────────────────────
