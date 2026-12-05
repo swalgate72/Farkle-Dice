@@ -626,7 +626,7 @@ function showScreen(id){
   document.getElementById(id).classList.add('active');
   if(id==='mode-select') renderLeaderboard();
   var fab=document.getElementById('si-fab');
-  if(fab) fab.style.display=(id==='scorer')?'block':'none';
+  if(fab) fab.style.display='none';
 }
 
 // ── MODE SELECT ───────────────────────────────────────────────────────────────
@@ -896,9 +896,14 @@ function renderOrderGrid(){
         renderOrderGrid();
       },{passive:false});
 
-      grid.appendChild(tile);
+      stack.appendChild(tile);
     })(pos,pIdx);
   });
+  // Hide strip/buttons during ordering phase
+  var strip=document.getElementById('score-strip');
+  var btnRow=document.getElementById('btn-row');
+  if(strip) strip.style.display='none';
+  if(btnRow) btnRow.style.display='none';
 }
 
 // ── Live game grid ────────────────────────────────────────────────────────────
