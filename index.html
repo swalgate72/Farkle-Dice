@@ -39,6 +39,7 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
 /* Scoring Index overlay */
 #scoring-overlay{display:none;position:fixed;inset:0;z-index:600;background:linear-gradient(160deg,#0a0a1a,#0d1a2a);overflow-y:auto;}
 #scoring-overlay.show{display:block;}
+#scores-overlay.show{display:flex;}
 .si-section{margin-bottom:20px;}
 .si-section-title{font-family:'Cinzel',serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#4af;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid rgba(68,170,255,0.2);}
 .si-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
@@ -51,22 +52,42 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
 /* Order phase */
 #order-banner{background:rgba(68,136,255,0.15);border-bottom:1px solid rgba(68,136,255,0.3);padding:10px 16px;text-align:center;font-family:'Cinzel',serif;font-size:12px;letter-spacing:2px;color:#7df;flex-shrink:0;}
 #order-confirm-bar{padding:12px 16px;background:rgba(0,0,0,0.4);backdrop-filter:blur(8px);flex-shrink:0;}
-.sc-tile.ordering{cursor:grab;filter:brightness(0.8);}
+.sc-tile.ordering{cursor:grab;opacity:0.8;}
 .sc-tile.ordering:active{cursor:grabbing;}
-.sc-tile.drag-ghost{opacity:0.35;transform:scale(0.96);}
-.sc-tile.drop-target-left{box-shadow:-6px 0 0 0 #4af;}
-.sc-tile.drop-target-right{box-shadow:6px 0 0 0 #4af;}
-/* SCORER GRID */
-#sc-grid{display:grid;width:100%;flex:1;min-height:0;}
-.sc-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 8px;border:2px solid rgba(255,255,255,0.06);cursor:pointer;transition:all 0.3s;position:relative;overflow:hidden;filter:brightness(0.55);}
-.sc-tile::before{content:'';position:absolute;inset:0;background:inherit;opacity:0.15;}
-.sc-tile.current{border-color:#fff;border-width:3px;box-shadow:inset 0 0 0 3px rgba(255,255,255,0.4),0 0 50px rgba(255,255,255,0.35),0 0 100px rgba(255,255,255,0.12);filter:brightness(1.0);}
-.sc-tile.next-up{border-color:rgba(255,255,255,0.25);filter:brightness(0.75);}
-.sc-tile-name{font-family:'Cinzel',serif;font-weight:700;color:#fff;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;line-height:1.2;position:relative;z-index:1;}
-.sc-tile-score{font-family:'Cinzel',serif;font-weight:700;color:#fff;text-align:center;position:relative;z-index:1;line-height:1.1;}
-.sc-tile-sub{font-family:'Cinzel',serif;font-size:13px;font-weight:600;color:rgba(255,255,255,0.6);text-align:center;position:relative;z-index:1;margin-top:5px;letter-spacing:0.5px;}
-.sc-tile-badge{position:absolute;top:6px;right:8px;font-family:'Cinzel',serif;font-size:9px;letter-spacing:1px;color:rgba(255,255,255,0.4);z-index:1;}
-.sc-tile.current .sc-tile-badge{color:rgba(255,255,255,0.8);}
+.sc-tile.drag-ghost{opacity:0.35;transform:scale(0.98);}
+/* SCORER STACK */
+#sc-stack{display:flex;flex-direction:column;flex:1;overflow:hidden;padding:6px 8px 4px;gap:4px;}
+.sc-tile{width:100%;border-radius:14px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;transition:transform 0.35s cubic-bezier(0.4,0,0.2,1),opacity 0.35s;flex-shrink:0;}
+.sc-tile.current{border:2px solid rgba(100,180,255,0.6);box-shadow:0 0 28px rgba(68,136,255,0.3);min-height:88px;}
+.sc-tile.other{border:1px solid rgba(255,255,255,0.08);min-height:68px;opacity:0.82;}
+.sc-tile-left{display:flex;flex-direction:column;gap:3px;}
+.sc-tile-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0;}
+.sc-tile-name{font-family:'Cinzel',serif;font-weight:700;letter-spacing:2px;color:#fff;}
+.sc-tile.current .sc-tile-name{font-size:22px;}
+.sc-tile.other .sc-tile-name{font-size:17px;}
+.sc-tile-score{font-family:'Cinzel',serif;font-weight:700;color:#fff;}
+.sc-tile.current .sc-tile-score{font-size:32px;}
+.sc-tile.other .sc-tile-score{font-size:22px;}
+.sc-tile-sub{font-family:'Crimson Text',serif;font-style:italic;}
+.sc-tile.current .sc-tile-sub{font-size:19px;color:rgba(255,180,0,0.9);}
+.sc-tile.other .sc-tile-sub{font-size:18px;color:rgba(255,255,255,0.5);}
+.sc-tile-rank{font-family:'Cinzel',serif;font-weight:700;font-size:12px;letter-spacing:1px;color:rgba(255,255,255,0.35);}
+.sc-tile.current .sc-tile-rank{color:#ffd700;}
+.sc-tile-badge{position:absolute;top:7px;right:10px;font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:rgba(100,180,255,0.75);}
+/* SCORE STRIP + BUTTON ROW */
+#score-strip{display:flex;align-items:center;gap:8px;padding:7px 10px;background:rgba(0,0,0,0.5);border-top:1px solid rgba(255,255,255,0.08);flex-shrink:0;}
+#strip-display{flex:1;font-family:'Cinzel',serif;font-size:22px;font-weight:700;padding-left:4px;transition:color 0.2s;}
+#strip-display.idle{color:rgba(255,255,255,0.22);font-size:16px;letter-spacing:4px;}
+#strip-display.scoring{color:#fff;letter-spacing:2px;}
+#strip-clear{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:10px;color:#888;font-family:'Cinzel',serif;font-size:12px;letter-spacing:1px;padding:8px 12px;}
+#strip-save{background:rgba(68,136,255,0.28);border:1.5px solid rgba(68,136,255,0.7);border-radius:10px;color:#fff;font-family:'Cinzel',serif;font-size:13px;font-weight:700;letter-spacing:2px;padding:8px 16px;box-shadow:0 0 14px rgba(68,136,255,0.35);transition:opacity 0.2s;}
+#strip-save:disabled{opacity:0.3;box-shadow:none;}
+#btn-row{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:4px 6px 10px;background:rgba(0,0,0,0.5);flex-shrink:0;}
+.sc-btn{border-radius:12px;padding:11px 2px;font-family:'Cinzel',serif;font-weight:700;font-size:11px;letter-spacing:1px;text-align:center;border:1.5px solid;min-height:50px;display:flex;align-items:center;justify-content:center;}
+.sc-btn-bust{background:rgba(180,40,40,0.2);border-color:rgba(255,80,80,0.4);color:#f88;}
+.sc-btn-score{background:rgba(30,60,120,0.3);border-color:rgba(68,136,255,0.35);color:#9cf;}
+.sc-btn-index{background:rgba(60,40,100,0.3);border-color:rgba(140,80,255,0.35);color:#b8f;}
+.sc-btn-scores{background:rgba(20,80,60,0.3);border-color:rgba(60,200,120,0.35);color:#6f9;}
 /* Score modal */
 #score-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);align-items:center;justify-content:center;z-index:300;backdrop-filter:blur(6px);}
 #score-modal.show{display:flex;}
@@ -244,7 +265,7 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
 </div>
 
 <!-- SCORER: full screen tile grid -->
-<div id="scorer" class="screen">
+<div id="scorer" class="screen" style="flex-direction:column;">
   <!-- Top bar -->
   <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:rgba(0,0,0,0.4);backdrop-filter:blur(8px);flex-shrink:0;z-index:10;">
     <button onclick="showScreen('mode-select')" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#888;padding:6px 14px;font-size:13px;">Quit</button>
@@ -253,11 +274,27 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
   </div>
   <!-- Order phase banner (shown before game starts) -->
   <div id="order-banner" style="display:none;">&#9651; DRAG TILES TO SET ORDER OF PLAY &#9661;</div>
-  <!-- Player grid fills remaining space -->
-  <div id="sc-grid" style="flex:1;display:grid;min-height:0;"></div>
+  <!-- Player tile stack -->
+  <div id="sc-stack"></div>
   <!-- Order confirm bar (shown before game starts) -->
-  <div id="order-confirm-bar" style="display:none;">
+  <div id="order-confirm-bar" style="display:none;padding:12px;">
     <button onclick="confirmTileOrder()" style="width:100%;padding:18px;border-radius:16px;background:linear-gradient(135deg,#2255cc,#4488ff);border:none;color:#fff;font-family:'Cinzel',serif;font-size:18px;font-weight:700;letter-spacing:3px;box-shadow:0 6px 28px rgba(68,136,255,0.5);">CONFIRM SEATS</button>
+  </div>
+  <!-- Score strip (hidden during order phase) -->
+  <div id="score-strip" style="display:none;">
+    <div id="strip-display" class="idle">FARKLE</div>
+    <button id="strip-clear" onclick="stripClear()">CLEAR</button>
+    <button id="strip-save" onclick="stripSave()" disabled>SAVE</button>
+  </div>
+  <!-- Button row (hidden during order phase) -->
+  <div id="btn-row" style="display:none;">
+    <button class="sc-btn sc-btn-bust" onclick="stripBust()">BUST</button>
+    <button class="sc-btn sc-btn-score" onclick="stripAdd(1000)">1,000</button>
+    <button class="sc-btn sc-btn-score" onclick="stripAdd(500)">500</button>
+    <button class="sc-btn sc-btn-score" onclick="stripAdd(100)">100</button>
+    <button class="sc-btn sc-btn-score" onclick="stripAdd(50)">50</button>
+    <button class="sc-btn sc-btn-index" onclick="openScoringIndex()">INDEX</button>
+    <button class="sc-btn sc-btn-scores" onclick="openScoresOverlay()">SCORES</button>
   </div>
 </div>
 
@@ -761,7 +798,7 @@ function startGameWithDealer(idx){
   turnHistory=[];
   updateUndoBtn();
   showScreen('scorer');
-  renderGrid();
+  renderStack();
   setTimeout(function(){showToast('\uD83C\uDFB2 '+players[currentIdx].name+' goes first!');},300);
 }
 
@@ -791,46 +828,43 @@ var dragEl=null;       // the DOM element being dragged (clone)
 var dragOriginEl=null; // the original tile
 
 function renderOrderGrid(){
-  var grid=document.getElementById('sc-grid');
-  grid.innerHTML='';
+  var stack=document.getElementById('sc-stack');
+  stack.innerHTML='';
   var n=playerOrder.length;
-  var rows=Math.ceil(n/2);
-  var cols=n<=1?1:2;
-  grid.style.gridTemplateColumns='repeat('+cols+',1fr)';
-  grid.style.gridTemplateRows='repeat('+rows+',1fr)';
-  var cwPos=clockwiseGridPositions(n);
 
   playerOrder.forEach(function(pIdx,pos){
     (function(position,playerIndex){
       var p=players[playerIndex];
-      var gRow=cwPos[position][0];
-      var gCol=cwPos[position][1];
 
       var tile=document.createElement('div');
-      tile.className='sc-tile ordering';
+      tile.className='sc-tile other ordering';
       tile.style.background=TILE_COLORS[playerIndex%TILE_COLORS.length];
-      tile.style.gridRow=(gRow+1)+'';
-      tile.style.gridColumn=(gCol+1)+'';
-      tile.style.filter='brightness(0.85)';
+      tile.style.cursor='grab';
       tile.dataset.pos=position;
 
-      var numBadge=document.createElement('div');
-      numBadge.style.cssText='position:absolute;top:8px;left:10px;font-family:Cinzel,serif;font-size:10px;color:rgba(255,255,255,0.5);letter-spacing:1px;z-index:1;';
-      numBadge.textContent='#'+(position+1);
+      var left=document.createElement('div');
+      left.className='sc-tile-left';
 
       var nameEl=document.createElement('div');
       nameEl.className='sc-tile-name';
-      var tileW=window.innerWidth/cols;
-      nameEl.style.fontSize=nameFontSize(p.name,tileW,28,13)+'px';
       nameEl.textContent=p.name;
+      left.appendChild(nameEl);
 
       var hint=document.createElement('div');
-      hint.style.cssText='font-family:Crimson Text,serif;font-size:11px;color:rgba(255,255,255,0.35);text-align:center;position:relative;z-index:1;margin-top:6px;font-style:italic;';
-      hint.textContent='hold & drag';
+      hint.className='sc-tile-sub';
+      hint.style.cssText='font-size:14px;color:rgba(255,255,255,0.3);font-style:italic;';
+      hint.textContent='hold & drag to reorder';
+      left.appendChild(hint);
 
-      tile.appendChild(numBadge);
-      tile.appendChild(nameEl);
-      tile.appendChild(hint);
+      var right=document.createElement('div');
+      right.className='sc-tile-right';
+      var numBadge=document.createElement('div');
+      numBadge.style.cssText='font-family:Cinzel,serif;font-size:16px;font-weight:700;color:rgba(255,255,255,0.4);';
+      numBadge.textContent='#'+(position+1);
+      right.appendChild(numBadge);
+
+      tile.appendChild(left);
+      tile.appendChild(right);
 
       // Touch drag
       tile.addEventListener('touchstart',function(e){
@@ -847,7 +881,7 @@ function renderOrderGrid(){
         // Find which tile we're over
         var t=e.changedTouches[0];
         var el=document.elementFromPoint(t.clientX,t.clientY);
-        while(el&&!el.dataset.pos&&el!==grid)el=el.parentElement;
+        while(el&&!el.dataset.pos&&el!==stack)el=el.parentElement;
         if(el&&el.dataset.pos!==undefined){
           var dropPos=parseInt(el.dataset.pos);
           if(dropPos!==dragSrcPos){
@@ -919,133 +953,170 @@ function nameFontSize(name,pxW,max,min){
   return fs;
 }
 
-function renderGrid(){
-  var grid=document.getElementById('sc-grid');
-  grid.innerHTML='';
-  var n=players.length;
-  var layout=gridLayout(n);
-  var rows=layout.rows;
-  var cols=layout.cols;
-
-  // Set CSS grid
-  grid.style.gridTemplateColumns='repeat('+cols+',1fr)';
-  grid.style.gridTemplateRows='repeat('+rows+',1fr)';
-
-  // Clockwise positions: player i always at cwPos[i] — tiles never move
-  var cwPos=clockwiseGridPositions(n);
-  // Next player in clockwise turn order
-  var turnOrder=clockwiseTurnOrder(n,currentIdx,cwPos);
-  var nextPlayerIdx=turnOrder.length>1?turnOrder[1]:-1;
-
-  for(var pos=0;pos<n;pos++){
-    var pIdx=pos; // fixed: player index = tile position
-    var p=players[pIdx];
-    var gridRow=cwPos[pos][0];
-    var gridCol=cwPos[pos][1];
-
-    (function(playerIndex,gridRow,gridCol,position){
-      var isCurrent=playerIndex===currentIdx;
-      var isNext=playerIndex===nextPlayerIdx&&!isCurrent;
-
-      var tile=document.createElement('div');
-      tile.className='sc-tile'+(isCurrent?' current':isNext?' next-up':'');
-      tile.style.background=TILE_COLORS[playerIndex%TILE_COLORS.length];
-      tile.style.gridRow=(gridRow+1)+'';
-      tile.style.gridColumn=(gridCol+1)+'';
-
-      // Badge: CURRENT or NEXT
-      var badge=document.createElement('div');
-      badge.className='sc-tile-badge';
-      badge.textContent=isCurrent?'NOW PLAYING':isNext?'NEXT':'';
-
-      // Name - auto font size
-      var tileW=window.innerWidth/cols;
-      var fs=nameFontSize(p.name,tileW,28,13);
-      var nameEl=document.createElement('div');
-      nameEl.className='sc-tile-name';
-      nameEl.style.fontSize=fs+'px';
-      nameEl.textContent=p.name;
-
-      // Score
-      var scoreEl=document.createElement('div');
-      scoreEl.className='sc-tile-score';
-      var scoreFS=Math.min(44,Math.floor(tileW*0.2));
-      scoreEl.style.fontSize=scoreFS+'px';
-      scoreEl.textContent=p.score.toLocaleString();
-
-      // Sub-line
-      var sub=document.createElement('div');
-      sub.className='sc-tile-sub';
-      if(!p.onBoard){
-        var needBoard=500-p.score;
-        sub.textContent='Need '+Math.max(0,needBoard).toLocaleString()+' to board';
-        sub.style.color='rgba(255,180,0,0.8)';
-      } else if(finalRound&&leadingScore>0){
-        if(p.score>=leadingScore){
-          sub.textContent='★ Winning position';
-          sub.style.color='#ffd700';
-        } else {
-          var need=Math.ceil((leadingScore-p.score+50)/50)*50;
-          sub.textContent='Need '+need.toLocaleString()+' to win';
-          sub.style.color='rgba(255,150,80,0.9)';
-        }
-      } else {
-        var toTarget=Math.max(0,WINNING-p.score);
-        sub.textContent=toTarget===0?'★ TARGET HIT':'Need '+toTarget.toLocaleString()+' more';
-        sub.style.color=toTarget===0?'#ffd700':'rgba(255,255,255,0.55)';
-      }
-
-      // Position (1st, 2nd, 3rd...) based on score rank
-      var sorted=players.slice().sort(function(a,b){return b.score-a.score;});
-      var rank=sorted.indexOf(p)+1;
-      var suffix=rank===1?'st':rank===2?'nd':rank===3?'rd':'th';
-      var posEl=document.createElement('div');
-      posEl.style.cssText='font-family:Cinzel,serif;font-weight:700;color:rgba(255,255,255,0.55);text-align:center;position:relative;z-index:1;margin-top:4px;letter-spacing:1px;line-height:1;';
-      posEl.style.fontSize=Math.round(fs*0.75)+'px';
-      posEl.textContent=rank+suffix;
-      // Gold for 1st if scores differ
-      if(rank===1&&players.length>1&&sorted[0].score>sorted[1].score)posEl.style.color='#ffd700';
-
-      tile.appendChild(badge);
-      tile.appendChild(nameEl);
-      tile.appendChild(scoreEl);
-      tile.appendChild(posEl);
-      tile.appendChild(sub);
-
-      // Bust / Score quick-action buttons on the current player's tile
-      if(isCurrent){
-        var btnRow=document.createElement('div');
-        btnRow.style.cssText='display:flex;gap:8px;padding:0 12px;width:100%;box-sizing:border-box;position:relative;z-index:2;margin-top:8px;';
-
-        var bustBtn=document.createElement('button');
-        bustBtn.textContent='BUST';
-        bustBtn.style.cssText='flex:1;padding:10px 4px;border-radius:10px;background:rgba(200,50,50,0.25);border:1.5px solid rgba(255,80,80,0.45);color:#f88;font-family:Cinzel,serif;font-size:11px;font-weight:700;letter-spacing:1.5px;';
-        bustBtn.addEventListener('click',function(e){e.stopPropagation();quickBust(playerIndex);});
-        bustBtn.addEventListener('touchend',function(e){e.stopPropagation();e.preventDefault();quickBust(playerIndex);},{passive:false});
-
-        var scoreBtn=document.createElement('button');
-        scoreBtn.textContent='SCORE';
-        scoreBtn.style.cssText='flex:1;padding:10px 4px;border-radius:10px;background:rgba(50,150,255,0.2);border:1.5px solid rgba(68,136,255,0.45);color:#7df;font-family:Cinzel,serif;font-size:11px;font-weight:700;letter-spacing:1.5px;';
-        scoreBtn.addEventListener('click',function(e){e.stopPropagation();openScoreModal(playerIndex);});
-        scoreBtn.addEventListener('touchend',function(e){e.stopPropagation();e.preventDefault();openScoreModal(playerIndex);},{passive:false});
-
-        btnRow.appendChild(bustBtn);
-        btnRow.appendChild(scoreBtn);
-        tile.appendChild(btnRow);
-
-        // Tile tap (outside buttons) also opens score modal
-        tile.addEventListener('click',function(){openScoreModal(playerIndex);});
-        tile.addEventListener('touchend',function(e){e.preventDefault();openScoreModal(playerIndex);},{passive:false});
-      }
-
-      grid.appendChild(tile);
-    })(pIdx,gridRow,gridCol,pos);
+// ── Tile subline text ─────────────────────────────────────────────────────────
+function tileSubText(p){
+  if(!p.onBoard){
+    return{text:'Need 500 to get on the board',color:'rgba(255,180,0,0.9)'};
   }
-
-  // Round label
-  document.getElementById('sc-round-lbl').textContent=finalRound?'\uD83C\uDFC1 FINAL ROUND':'First to '+WINNING.toLocaleString();
+  if(finalRound&&leadingScore>0){
+    if(p.score>=leadingScore) return{text:'★ Winning position',color:'#ffd700'};
+    var need=Math.ceil((leadingScore-p.score+50)/50)*50;
+    return{text:'Need '+need.toLocaleString()+' to win',color:'rgba(255,150,80,0.9)'};
+  }
+  var toTarget=Math.max(0,WINNING-p.score);
+  if(toTarget===0) return{text:'★ TARGET HIT',color:'#ffd700'};
+  return{text:'Need '+toTarget.toLocaleString()+' more',color:'rgba(255,255,255,0.5)'};
 }
 
+// ── Rank suffix ───────────────────────────────────────────────────────────────
+function rankSuffix(n){return n===1?'st':n===2?'nd':n===3?'rd':'th';}
+
+// ── Vertical stack renderer ───────────────────────────────────────────────────
+function renderStack(){
+  var stack=document.getElementById('sc-stack');
+  if(!stack) return;
+  stack.innerHTML='';
+
+  var n=players.length;
+  // Build display order: current player first, then in turn order
+  var order=[];
+  for(var i=0;i<n;i++) order.push((currentIdx+i)%n);
+
+  // Sorted scores for ranking
+  var sorted=players.slice().sort(function(a,b){return b.score-a.score;});
+
+  order.forEach(function(pIdx,stackPos){
+    var p=players[pIdx];
+    var isCurrent=stackPos===0;
+
+    var tile=document.createElement('div');
+    tile.className='sc-tile '+(isCurrent?'current':'other');
+    tile.style.background=TILE_COLORS[pIdx%TILE_COLORS.length];
+
+    if(isCurrent){
+      var badge=document.createElement('div');
+      badge.className='sc-tile-badge';
+      badge.textContent='NOW PLAYING';
+      tile.appendChild(badge);
+    }
+
+    // Left side: name + status
+    var left=document.createElement('div');
+    left.className='sc-tile-left';
+
+    var nameEl=document.createElement('div');
+    nameEl.className='sc-tile-name';
+    nameEl.textContent=p.name;
+    left.appendChild(nameEl);
+
+    var sub=tileSubText(p);
+    var subEl=document.createElement('div');
+    subEl.className='sc-tile-sub';
+    subEl.textContent=sub.text;
+    if(!isCurrent) subEl.style.color=sub.color;
+    left.appendChild(subEl);
+
+    // Right side: score + rank
+    var right=document.createElement('div');
+    right.className='sc-tile-right';
+
+    var scoreEl=document.createElement('div');
+    scoreEl.className='sc-tile-score';
+    scoreEl.textContent=p.score.toLocaleString();
+    right.appendChild(scoreEl);
+
+    var rank=sorted.findIndex(function(sp){return sp===p;})+1;
+    var rankEl=document.createElement('div');
+    rankEl.className='sc-tile-rank';
+    rankEl.textContent=rank+rankSuffix(rank);
+    right.appendChild(rankEl);
+
+    tile.appendChild(left);
+    tile.appendChild(right);
+    stack.appendChild(tile);
+  });
+
+  // Show/hide score strip and button row based on game phase
+  var strip=document.getElementById('score-strip');
+  var btnRow=document.getElementById('btn-row');
+  var orderBar=document.getElementById('order-confirm-bar');
+  var inGame=orderBar&&orderBar.style.display==='none';
+  if(strip) strip.style.display=inGame?'flex':'none';
+  if(btnRow) btnRow.style.display=inGame?'grid':'none';
+
+  // Reset strip on new turn
+  stripReset();
+
+  // Round label
+  document.getElementById('sc-round-lbl').textContent=finalRound?'🏁 FINAL ROUND':'First to '+WINNING.toLocaleString();
+}
+
+// ── Score strip logic ─────────────────────────────────────────────────────────
+var stripTotal=0;
+
+function stripReset(){
+  stripTotal=0;
+  var disp=document.getElementById('strip-display');
+  if(disp){disp.textContent='FARKLE';disp.className='idle';}
+  var save=document.getElementById('strip-save');
+  if(save) save.disabled=true;
+}
+
+function stripAdd(pts){
+  stripTotal+=pts;
+  var disp=document.getElementById('strip-display');
+  if(disp){disp.textContent=stripTotal.toLocaleString();disp.className='scoring';}
+  var save=document.getElementById('strip-save');
+  if(save) save.disabled=false;
+}
+
+function stripClear(){
+  stripReset();
+}
+
+function stripSave(){
+  if(stripTotal<=0){showToast('Add some points first');return;}
+  var p=players[currentIdx];
+  if(!p.onBoard&&stripTotal<500){showToast('🚫 Need 500+ to get on the board ('+stripTotal+' pts)');return;}
+  scorerAdvance(currentIdx,stripTotal,false);
+}
+
+function stripBust(){
+  var bustName=players[currentIdx]?players[currentIdx].name:'';
+  scorerAdvance(currentIdx,0,true);
+  showToast('💥 '+(bustName?bustName+' busted!':'Bust!'));
+}
+
+// ── SCORES OVERLAY ────────────────────────────────────────────────────────────
+function openScoresOverlay(){
+  var ov=document.getElementById('scores-overlay');
+  if(!ov) return;
+  var sorted=players.slice().sort(function(a,b){return b.score-a.score;});
+  var list=document.getElementById('scores-list');
+  list.innerHTML='';
+  var medals=['🥇','🥈','🥉'];
+  sorted.forEach(function(p,i){
+    var row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid rgba(255,255,255,0.07);';
+    var prefix=i<3?medals[i]+' ':(i+1)+'. ';
+    var left=document.createElement('div');
+    left.style.cssText='font-family:Cinzel,serif;font-size:18px;font-weight:700;color:#fff;';
+    left.textContent=prefix+p.name;
+    var right=document.createElement('div');
+    right.style.cssText='font-family:Cinzel,serif;font-size:22px;font-weight:700;color:'+(i===0?'#ffd700':'rgba(255,255,255,0.8)')+';';
+    right.textContent=p.score.toLocaleString();
+    row.appendChild(left);row.appendChild(right);
+    list.appendChild(row);
+  });
+  ov.classList.add('show');
+}
+
+function closeScoresOverlay(){
+  var ov=document.getElementById('scores-overlay');
+  if(ov) ov.classList.remove('show');
+}
+
+function renderGrid(){renderStack();}
 // ── SCORE MODAL ───────────────────────────────────────────────────────────────
 function openScoreModal(idx){
   smPlayerIdx=idx;
@@ -1168,7 +1239,7 @@ function scorerUndo(){
   var entry=turnHistory.pop();
   restoreSnapshot(entry);
   updateUndoBtn();
-  renderGrid();
+  renderStack();
   // Re-open score modal pre-filled with what was entered
   openScoreModalUndo(entry);
 }
@@ -1216,7 +1287,7 @@ function scorerAdvance(pIdx,earned,isBust){
     for(var k=1;k<players.length;k++)finalRoundQueue.push((currentIdx+k)%players.length);
     if(finalRoundQueue.length===0){endGame();return;}
     currentIdx=finalRoundQueue.shift();
-    renderGrid();
+    renderStack();
     showToast('\uD83C\uDFC1 Final Round! '+players[currentIdx].name+', can you beat '+prevScore.toLocaleString()+'?');
     return;
   }
@@ -1225,7 +1296,7 @@ function scorerAdvance(pIdx,earned,isBust){
     leadingScore=best;
     if(finalRoundQueue.length===0){endGame();return;}
     currentIdx=finalRoundQueue.shift();
-    renderGrid();return;
+    renderStack();return;
   }
   // Advance clockwise
   var cwPos=clockwiseGridPositions(players.length);
@@ -1233,7 +1304,7 @@ function scorerAdvance(pIdx,earned,isBust){
   var nextIdx=turnOrder.length>1?turnOrder[1]:turnOrder[0];
   if(firstRound&&nextIdx===firstRoundStart)firstRound=false;
   currentIdx=nextIdx;
-  renderGrid();
+  renderStack();
 }
 
 // ── DICE GAME ─────────────────────────────────────────────────────────────────
@@ -1368,5 +1439,14 @@ renderLeaderboard();
   document.addEventListener('click',once,{passive:true});
 })();
 </script>
+
+<!-- SCORES OVERLAY -->
+<div id="scores-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);backdrop-filter:blur(12px);z-index:200;flex-direction:column;align-items:stretch;">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid rgba(255,255,255,0.1);">
+    <div style="font-family:'Cinzel',serif;font-size:16px;font-weight:700;letter-spacing:3px;color:rgba(255,255,255,0.7);">STANDINGS</div>
+    <button onclick="closeScoresOverlay()" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:8px;color:#aaa;padding:7px 16px;font-family:'Cinzel',serif;font-size:13px;">CLOSE</button>
+  </div>
+  <div id="scores-list" style="flex:1;overflow-y:auto;"></div>
+</div>
 </body>
 </html>
