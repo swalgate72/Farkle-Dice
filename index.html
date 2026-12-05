@@ -658,12 +658,12 @@ function initStep1(){
     pcEl.appendChild(b);
   })(n);}
   var tsEl=document.getElementById('target-score-btns');tsEl.innerHTML='';
-  for(var s=5000;s<=10000;s+=1000){(function(score){
+  [5000,10000,15000,20000].forEach(function(score){
     var b=document.createElement('button');b.className='tog'+(setupTargetScore===score?' active':'');
     b.textContent=(score/1000)+'k';
     b.onclick=function(){setupTargetScore=score;document.querySelectorAll('#target-score-btns .tog').forEach(function(x){x.classList.remove('active');});b.classList.add('active');};
     tsEl.appendChild(b);
-  })(s);}
+  });
   document.getElementById('step1-panel').style.display='block';
   document.getElementById('step2-panel').style.display='none';
 }
