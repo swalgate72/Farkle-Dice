@@ -457,7 +457,7 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
 <script>
 // ── STATE ─────────────────────────────────────────────────────────────────────
 var gameMode='device';
-var WINNING=5000;
+var WINNING=10000;
 var players=[];
 var currentIdx=0;
 var firstRound=true;
@@ -473,7 +473,7 @@ var DOT_POS={1:[[50,50]],2:[[25,25],[75,75]],3:[[25,25],[50,50],[75,75]],4:[[25,
 var dice=[],selected=[],turnScore=0,phase='idle',pendingBankTotal=0;
 
 // Setup
-var setupPlayerCount=2,setupTargetScore=5000,setupNames=[],dragSrcIdx=null;
+var setupPlayerCount=2,setupTargetScore=10000,setupNames=[],dragSrcIdx=null;
 
 // Score modal
 var smCounts={1000:0,500:0,100:0,50:0};
