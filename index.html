@@ -57,7 +57,14 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
 .sc-tile.drag-ghost{opacity:0.35;transform:scale(0.98);}
 /* SCORER STACK */
 #sc-stack{display:flex;flex-direction:column;flex:1;overflow:hidden;padding:6px 8px 4px;gap:4px;}
-.sc-tile{width:100%;border-radius:14px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;transition:transform 0.35s cubic-bezier(0.4,0,0.2,1),opacity 0.35s;flex-shrink:0;}
+.sc-tile{width:100%;border-radius:14px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;flex-shrink:0;}
+@keyframes tileSlideUp{from{transform:translateY(110%);opacity:0;}to{transform:translateY(0);opacity:1;}}
+@keyframes tileSlideOut{from{transform:translateY(0);opacity:1;}to{transform:translateY(-120%);opacity:0;}}
+@keyframes tileSlideDown{from{transform:translateY(0);}to{transform:translateY(var(--slide-dist));}}
+@keyframes tileSlideIn{from{transform:translateY(110%);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.sc-tile.anim-out{animation:tileSlideOut 0.32s cubic-bezier(0.4,0,1,1) forwards;}
+.sc-tile.anim-shift{animation:tileSlideDown 0.32s cubic-bezier(0.4,0,0.2,1) forwards;}
+.sc-tile.anim-in{animation:tileSlideIn 0.38s cubic-bezier(0,0,0.2,1) forwards;animation-delay:0.28s;opacity:0;}
 .sc-tile.current{border:2px solid rgba(100,180,255,0.6);box-shadow:0 0 28px rgba(68,136,255,0.3);min-height:88px;}
 .sc-tile.other{border:1px solid rgba(255,255,255,0.08);min-height:68px;opacity:0.82;}
 .sc-tile-left{display:flex;flex-direction:column;gap:3px;}
@@ -1030,6 +1037,36 @@ function tileSubText(p){
 // ── Rank suffix ───────────────────────────────────────────────────────────────
 function rankSuffix(n){return n===1?'st':n===2?'nd':n===3?'rd':'th';}
 
+// ── Animated turn transition ──────────────────────────────────────────────────
+// prevIdx = player index who just finished their turn (slides out top → in bottom)
+function renderStackAnimated(prevIdx){
+  var stack=document.getElementById('sc-stack');
+  if(!stack||stack.children.length===0){renderStack();return;}
+
+  var tiles=Array.from(stack.children);
+  var tileH=tiles[0]?tiles[0].offsetHeight+4:72; // height + gap
+
+  // 1. Slide the top tile (prev player) upward and off
+  var outTile=tiles[0];
+  outTile.classList.add('anim-out');
+
+  // 2. Slide every remaining tile up by one tile-height
+  for(var i=1;i<tiles.length;i++){
+    var t=tiles[i];
+    t.style.setProperty('--slide-dist','-'+tileH+'px');
+    t.classList.add('anim-shift');
+  }
+
+  // 3. After slide-out, rebuild with new order (new current on top, prev at bottom)
+  setTimeout(function(){
+    renderStack();
+    // The last tile (prev player now at bottom) gets slide-in treatment
+    var newTiles=Array.from(stack.children);
+    var lastTile=newTiles[newTiles.length-1];
+    if(lastTile) lastTile.classList.add('anim-in');
+  }, 300);
+}
+
 // ── Vertical stack renderer ───────────────────────────────────────────────────
 function renderStack(){
   var stack=document.getElementById('sc-stack');
@@ -1346,7 +1383,7 @@ function scorerAdvance(pIdx,earned,isBust){
     for(var k=1;k<players.length;k++)finalRoundQueue.push((currentIdx+k)%players.length);
     if(finalRoundQueue.length===0){endGame();return;}
     currentIdx=finalRoundQueue.shift();
-    renderStack();
+    renderStackAnimated(pIdx);
     showToast('\uD83C\uDFC1 Final Round! '+players[currentIdx].name+', can you beat '+prevScore.toLocaleString()+'?');
     return;
   }
@@ -1355,7 +1392,7 @@ function scorerAdvance(pIdx,earned,isBust){
     leadingScore=best;
     if(finalRoundQueue.length===0){endGame();return;}
     currentIdx=finalRoundQueue.shift();
-    renderStack();return;
+    renderStackAnimated(pIdx);return;
   }
   // Advance clockwise
   var cwPos=clockwiseGridPositions(players.length);
@@ -1363,7 +1400,7 @@ function scorerAdvance(pIdx,earned,isBust){
   var nextIdx=turnOrder.length>1?turnOrder[1]:turnOrder[0];
   if(firstRound&&nextIdx===firstRoundStart)firstRound=false;
   currentIdx=nextIdx;
-  renderStack();
+  renderStackAnimated(pIdx);
 }
 
 // ── DICE GAME ─────────────────────────────────────────────────────────────────
