@@ -148,6 +148,11 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
       </div>
       <div id="leaderboard-list" style="background:rgba(255,255,255,0.03);border-radius:14px;border:1px solid rgba(255,255,255,0.07);overflow:hidden;min-height:48px;"></div>
     </div>
+    <!-- Saved games -->
+    <div id="saved-games-section" style="display:none;margin-bottom:20px;">
+      <div style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:3px;color:#888;text-transform:uppercase;margin-bottom:10px;">💾 Saved Games</div>
+      <div id="saved-games-list"></div>
+    </div>
     <!-- Mode buttons -->
     <button onclick="chooseMode('device')" style="width:100%;padding:22px 24px;border-radius:20px;background:linear-gradient(135deg,#1a2a5e,#2244aa);border:2px solid rgba(68,136,255,0.4);color:#fff;text-align:left;display:flex;align-items:center;gap:20px;transition:all 0.2s;margin-bottom:14px;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
       <div style="font-size:36px;flex-shrink:0;">&#127922;</div>
@@ -157,6 +162,20 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
       <div style="font-size:36px;flex-shrink:0;">&#9861;&#65039;</div>
       <div><div style="font-family:'Cinzel',serif;font-size:17px;font-weight:700;letter-spacing:2px;margin-bottom:4px;">Score Only</div><div style="font-size:13px;color:rgba(255,255,255,0.6);font-family:'Crimson Text',serif;">I have physical dice &mdash; just track the score</div></div>
     </button>
+  </div>
+</div>
+
+<!-- QUIT / SAVE MODAL -->
+<div id="quit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);align-items:center;justify-content:center;z-index:500;backdrop-filter:blur(8px);">
+  <div style="background:linear-gradient(145deg,#1e1e38,#14142a);border:1px solid rgba(255,255,255,0.14);border-radius:20px;padding:28px 24px;max-width:340px;width:90%;text-align:center;">
+    <div style="font-size:36px;margin-bottom:10px;">💾</div>
+    <div style="font-family:'Cinzel',serif;font-size:18px;font-weight:700;color:#fff;margin-bottom:8px;letter-spacing:1px;">Quit Game?</div>
+    <div style="font-family:'Crimson Text',serif;font-size:15px;color:#aaa;font-style:italic;margin-bottom:22px;">Save your progress so you can pick up where you left off.</div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button onclick="quitSave()" style="padding:14px;border-radius:12px;background:linear-gradient(135deg,#1a4a2a,#2a7a44);border:1px solid rgba(50,180,80,0.5);color:#fff;font-size:15px;font-family:'Cinzel',serif;font-weight:700;letter-spacing:1px;">💾 Save &amp; Quit</button>
+      <button onclick="quitDiscard()" style="padding:14px;border-radius:12px;background:rgba(180,40,40,0.18);border:1px solid rgba(255,80,80,0.35);color:#f88;font-size:14px;font-family:'Cinzel',serif;letter-spacing:1px;">Quit Without Saving</button>
+      <button onclick="closeQuitModal()" style="padding:12px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#888;font-size:14px;font-family:'Cinzel',serif;">Cancel</button>
+    </div>
   </div>
 </div>
 
@@ -228,7 +247,7 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
   <div style="padding:18px 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.05);">
     <div style="font-family:'Cinzel',serif;font-size:22px;font-weight:700;letter-spacing:4px;color:#fff;">&#127922; FARKLE</div>
     <div id="round-lbl" style="font-family:'Cinzel',serif;font-size:12px;letter-spacing:2px;color:#4af;"></div>
-    <button onclick="showScreen('mode-select')" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#888;padding:6px 14px;font-size:13px;">Quit</button>
+    <button onclick="confirmQuit()" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#888;padding:6px 14px;font-size:13px;">Quit</button>
   </div>
   <div style="flex:1;display:flex;gap:24px;padding:20px 28px;flex-wrap:wrap;">
     <div style="flex:1;min-width:320px;display:flex;flex-direction:column;gap:18px;">
@@ -270,7 +289,7 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
 <div id="scorer" class="screen" style="flex-direction:column;">
   <!-- Top bar -->
   <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:rgba(0,0,0,0.4);backdrop-filter:blur(8px);flex-shrink:0;z-index:10;">
-    <button onclick="showScreen('mode-select')" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#888;padding:6px 14px;font-size:13px;">Quit</button>
+    <button onclick="confirmQuit()" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#888;padding:6px 14px;font-size:13px;">Quit</button>
     <div id="sc-round-lbl" style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.5);text-align:center;"></div>
     <button id="undo-btn" onclick="scorerUndo()" style="background:rgba(255,180,0,0.12);border:1px solid rgba(255,180,0,0.25);border-radius:8px;color:#fa8;padding:6px 12px;font-size:13px;font-family:'Cinzel',serif;letter-spacing:1px;opacity:0.3;transition:opacity 0.2s;display:flex;align-items:center;gap:5px;" disabled><span style="font-size:16px;">&#8592;</span> Undo</button>
   </div>
@@ -627,7 +646,7 @@ function doResetPoints(){
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
   document.getElementById(id).classList.add('active');
-  if(id==='mode-select') renderLeaderboard();
+  if(id==='mode-select'){renderLeaderboard();renderSavedGames();}
   var fab=document.getElementById('si-fab');
   if(fab) fab.style.display='none';
 }
@@ -707,6 +726,7 @@ function getPlayerNames(){
 // ── START ─────────────────────────────────────────────────────────────────────
 function startGame(){
   WINNING=setupTargetScore;
+  window._gameStartedAt=Date.now();
   var names=getPlayerNames();
   players=[];
   for(var i=0;i<names.length;i++)players.push({name:names[i],score:0,onBoard:false});
@@ -1229,6 +1249,135 @@ function closeScoresOverlay(){
 }
 
 function renderGrid(){renderStack();}
+
+// ── SAVED GAMES ───────────────────────────────────────────────────────────────
+var SAVED_GAMES_KEY='farkle_saved_games';
+var MAX_SAVED=3;
+
+function getSavedGames(){
+  try{return JSON.parse(localStorage.getItem(SAVED_GAMES_KEY)||'[]');}catch(e){return[];}
+}
+function putSavedGames(arr){
+  try{localStorage.setItem(SAVED_GAMES_KEY,JSON.stringify(arr));}catch(e){}
+}
+
+function buildGameSnapshot(){
+  return {
+    startedAt: (window._gameStartedAt||Date.now()),
+    savedAt: Date.now(),
+    gameMode: gameMode,
+    WINNING: WINNING,
+    players: players.map(function(p){return{name:p.name,score:p.score,onBoard:p.onBoard};}),
+    currentIdx: currentIdx,
+    firstRound: firstRound,
+    firstRoundStart: firstRoundStart,
+    finalRound: finalRound,
+    finalRoundQueue: finalRoundQueue.slice(),
+    triggerIdx: triggerIdx,
+    leadingScore: leadingScore,
+    screen: gameMode==='score'?'scorer':'game'
+  };
+}
+
+function saveGameToSlot(){
+  var snap=buildGameSnapshot();
+  var list=getSavedGames();
+  // Remove any existing save for this game (same startedAt)
+  list=list.filter(function(g){return g.startedAt!==snap.startedAt;});
+  // Sort oldest first, keep max 2 to leave room for new
+  list.sort(function(a,b){return a.startedAt-b.startedAt;});
+  while(list.length>=MAX_SAVED) list.shift();
+  list.push(snap);
+  list.sort(function(a,b){return a.startedAt-b.startedAt;});
+  putSavedGames(list);
+}
+
+function deleteSavedGame(startedAt){
+  var list=getSavedGames().filter(function(g){return g.startedAt!==startedAt;});
+  putSavedGames(list);
+  renderSavedGames();
+}
+
+function resumeSavedGame(startedAt){
+  var list=getSavedGames();
+  var snap=null;
+  for(var i=0;i<list.length;i++){if(list[i].startedAt===startedAt){snap=list[i];break;}}
+  if(!snap) return;
+  // Restore state
+  gameMode=snap.gameMode||'score';
+  WINNING=snap.WINNING||10000;
+  players=snap.players.map(function(p){return{name:p.name,score:p.score,onBoard:p.onBoard};});
+  currentIdx=snap.currentIdx||0;
+  firstRound=snap.firstRound||false;
+  firstRoundStart=snap.firstRoundStart||0;
+  finalRound=snap.finalRound||false;
+  finalRoundQueue=snap.finalRoundQueue||[];
+  triggerIdx=snap.triggerIdx||null;
+  leadingScore=snap.leadingScore||0;
+  window._gameStartedAt=snap.startedAt;
+  turnHistory=[];
+  if(snap.screen==='scorer'){
+    orderingPhase=false;
+    showScreen('scorer');
+    document.getElementById('order-banner').style.display='none';
+    document.getElementById('order-confirm-bar').style.display='none';
+    renderStack();
+    updateUndoBtn();
+  } else {
+    dice=[];selected=[];turnScore=0;phase='idle';
+    showScreen('game');updateRoundLabel();renderAll();renderCurrentPlayer();
+  }
+  setTimeout(function(){showToast('Game resumed!');},300);
+}
+
+function renderSavedGames(){
+  var list=getSavedGames();
+  var sec=document.getElementById('saved-games-section');
+  var cont=document.getElementById('saved-games-list');
+  if(!sec||!cont) return;
+  if(!list.length){sec.style.display='none';return;}
+  sec.style.display='block';
+  cont.innerHTML='';
+  list.forEach(function(g){
+    var d=new Date(g.startedAt);
+    var dateStr=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+    var timeStr=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    var names=g.players.map(function(p){return p.name;}).join(', ');
+    var leader=g.players.slice().sort(function(a,b){return b.score-a.score;})[0];
+    var row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:14px;padding:12px 14px;margin-bottom:8px;';
+    row.innerHTML='<div style="flex:1;min-width:0;">'
+      +'<div style="font-family:Cinzel,serif;font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+names+'</div>'
+      +'<div style="font-family:Crimson Text,serif;font-size:13px;color:#888;margin-top:2px;">'+dateStr+' · '+timeStr+' · First to '+g.WINNING.toLocaleString()+'</div>'
+      +'<div style="font-family:Cinzel,serif;font-size:11px;color:#5d5;margin-top:3px;">🏆 '+leader.name+' leads with '+leader.score.toLocaleString()+'</div>'
+      +'</div>'
+      +'<div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0;">'
+      +'<button onclick="resumeSavedGame('+g.startedAt+')" style="padding:8px 14px;border-radius:10px;background:linear-gradient(135deg,#1a4a2a,#2a7a44);border:1px solid rgba(50,180,80,0.5);color:#fff;font-family:Cinzel,serif;font-size:12px;font-weight:700;letter-spacing:1px;">RESUME</button>'
+      +'<button onclick="deleteSavedGame('+g.startedAt+')" style="padding:6px 10px;border-radius:8px;background:rgba(180,40,40,0.15);border:1px solid rgba(255,80,80,0.25);color:#f88;font-family:Cinzel,serif;font-size:11px;">Delete</button>'
+      +'</div>';
+    cont.appendChild(row);
+  });
+}
+
+// ── QUIT MODAL ────────────────────────────────────────────────────────────────
+function confirmQuit(){
+  // During ordering phase, just go home — nothing to save
+  if(orderingPhase||!players.length){showScreen('mode-select');return;}
+  document.getElementById('quit-modal').style.display='flex';
+}
+function closeQuitModal(){
+  document.getElementById('quit-modal').style.display='none';
+}
+function quitSave(){
+  saveGameToSlot();
+  closeQuitModal();
+  showScreen('mode-select');
+}
+function quitDiscard(){
+  closeQuitModal();
+  showScreen('mode-select');
+}
+
 // ── SCORE MODAL ───────────────────────────────────────────────────────────────
 function openScoreModal(idx){
   smPlayerIdx=idx;
@@ -1540,6 +1689,7 @@ function closeScoringIndex(){
 
 // ── INIT ─────────────────────────────────────────────────────────────────────
 renderLeaderboard();
+renderSavedGames();
 
 // ── KEEP-ALIVE ────────────────────────────────────────────────────────────────
 (function(){
