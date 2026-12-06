@@ -58,8 +58,9 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
 /* SCORER STACK */
 #sc-stack{display:flex;flex-direction:column;flex:1;overflow:hidden;padding:6px 8px 4px;gap:4px;}
 .sc-tile{width:100%;border-radius:14px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;flex-shrink:0;}
-.sc-tile.anim-active{transition:transform 0.3s cubic-bezier(0.4,0,0.2,1),opacity 0.3s;will-change:transform;}
+.sc-tile.anim-active{will-change:transform,opacity,filter;}
 .sc-tile.anim-active-slow{transition:transform 0.5s cubic-bezier(0.4,0,0.2,1);will-change:transform;}
+@keyframes tileScoreFlash{0%{box-shadow:0 0 0 0 rgba(68,180,255,0);}40%{box-shadow:0 0 28px 8px rgba(68,180,255,0.55);}100%{box-shadow:0 0 0 0 rgba(68,180,255,0);}}
 .sc-tile.current{border:2px solid rgba(100,180,255,0.6);box-shadow:0 0 28px rgba(68,136,255,0.3);min-height:88px;}
 .sc-tile.other{border:1px solid rgba(255,255,255,0.08);min-height:68px;opacity:0.82;}
 .sc-tile-left{display:flex;flex-direction:column;gap:3px;}
@@ -1063,44 +1064,57 @@ function renderStackAnimated(prevIdx){
   var moving=tiles[0];
   var tileH=moving.offsetHeight+4; // height + gap
   var totalDown=tileH*(tiles.length-1);
-  var rightShift=38; // px (~1cm on typical phone)
 
-  // Moving tile sits above others during animation
   moving.style.position='relative';
   moving.style.zIndex='20';
-
-  // ── Phase 1 (0→300ms): slide right ──────────────────────────────────────────
   moving.classList.add('anim-active');
-  moving.getBoundingClientRect(); // force reflow
-  moving.style.transform='translateX('+rightShift+'px)';
+  moving.getBoundingClientRect();
 
-  // ── Phase 2 (350→850ms): slide down to bottom position ──────────────────────
+  // ── Phase 1 (0→350ms): score flash / glow — score already on tile ───────────
+  moving.style.transition='transform 0.25s cubic-bezier(0.34,1.56,0.64,1)';
+  moving.style.transform='scale(1.04)';
+  moving.style.animation='tileScoreFlash 0.4s ease-out';
+
+  // ── Phase 2 (350→700ms): pixelate-dissolve out ───────────────────────────────
   setTimeout(function(){
-    moving.style.transition='transform 0.5s cubic-bezier(0.4,0,0.2,1)';
+    moving.style.transition='transform 0.32s ease-in, opacity 0.32s ease-in, filter 0.32s ease-in';
     moving.getBoundingClientRect();
-    moving.style.transform='translateX('+rightShift+'px) translateY('+totalDown+'px)';
+    moving.style.transform='scale(0.88)';
+    moving.style.opacity='0';
+    moving.style.filter='blur(6px)';
   }, 350);
 
-  // ── Phase 3 (900→1150ms): slide left back into line ─────────────────────────
+  // ── Phase 3 (700ms): teleport to bottom, invisible ───────────────────────────
   setTimeout(function(){
-    moving.style.transition='transform 0.25s cubic-bezier(0.4,0,0.2,1)';
+    moving.style.transition='none';
     moving.getBoundingClientRect();
-    moving.style.transform='translateX(0) translateY('+totalDown+'px)';
-  }, 900);
+    moving.style.transform='translateY('+totalDown+'px) scale(0.88)';
+    moving.style.opacity='0';
+    moving.style.filter='blur(6px)';
+  }, 700);
 
-  // ── Phase 4 (1200→1700ms): remaining tiles shift up ─────────────────────────
+  // ── Phase 4 (730→1050ms): reappear at bottom ─────────────────────────────────
+  setTimeout(function(){
+    moving.style.transition='transform 0.32s cubic-bezier(0.34,1.2,0.64,1), opacity 0.32s ease-out, filter 0.32s ease-out';
+    moving.getBoundingClientRect();
+    moving.style.transform='translateY('+totalDown+'px) scale(1)';
+    moving.style.opacity='1';
+    moving.style.filter='blur(0px)';
+  }, 730);
+
+  // ── Phase 5 (1050→1500ms): other tiles slide up together ─────────────────────
   setTimeout(function(){
     for(var i=1;i<tiles.length;i++){
-      tiles[i].style.transition='transform 0.5s cubic-bezier(0.4,0,0.2,1)';
+      tiles[i].style.transition='transform 0.4s cubic-bezier(0.4,0,0.2,1)';
       tiles[i].getBoundingClientRect();
       tiles[i].style.transform='translateY(-'+tileH+'px)';
     }
-  }, 1200);
+  }, 1050);
 
-  // ── Phase 5 (1800ms): rebuild DOM cleanly ───────────────────────────────────
+  // ── Phase 6 (1550ms): clean rebuild ──────────────────────────────────────────
   setTimeout(function(){
     renderStack();
-  }, 1800);
+  }, 1550);
 }
 
 // ── Vertical stack renderer ───────────────────────────────────────────────────
