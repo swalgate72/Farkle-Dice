@@ -1068,53 +1068,60 @@ function renderStackAnimated(prevIdx){
   moving.style.position='relative';
   moving.style.zIndex='20';
   moving.classList.add('anim-active');
+
+  // ── Step 1 (immediate): update score text on the tile in place ───────────────
+  var p=players[prevIdx];
+  var scoreEl=moving.querySelector('.sc-tile-score');
+  if(scoreEl) scoreEl.textContent=p.score.toLocaleString();
+  var sub=tileSubText(p);
+  var subEl=moving.querySelector('.sc-tile-sub');
+  if(subEl){subEl.textContent=sub.text;}
+  // Flash glow so player notices the new score
+  moving.style.transition='box-shadow 0.3s ease-out';
   moving.getBoundingClientRect();
+  moving.style.boxShadow='0 0 32px 8px rgba(68,180,255,0.6)';
 
-  // ── Phase 1 (0→350ms): score flash / glow — score already on tile ───────────
-  moving.style.transition='transform 0.25s cubic-bezier(0.34,1.56,0.64,1)';
-  moving.style.transform='scale(1.04)';
-  moving.style.animation='tileScoreFlash 0.4s ease-out';
-
-  // ── Phase 2 (350→700ms): pixelate-dissolve out ───────────────────────────────
+  // ── Step 2 (wait 300ms): dissipate ───────────────────────────────────────────
   setTimeout(function(){
-    moving.style.transition='transform 0.32s ease-in, opacity 0.32s ease-in, filter 0.32s ease-in';
+    moving.style.transition='transform 0.3s ease-in, opacity 0.3s ease-in, filter 0.3s ease-in, box-shadow 0.15s';
     moving.getBoundingClientRect();
-    moving.style.transform='scale(0.88)';
+    moving.style.transform='scale(0.86)';
     moving.style.opacity='0';
-    moving.style.filter='blur(6px)';
-  }, 350);
+    moving.style.filter='blur(8px)';
+    moving.style.boxShadow='0 0 0 0 rgba(68,180,255,0)';
+  }, 300);
 
-  // ── Phase 3 (700ms): teleport to bottom, invisible ───────────────────────────
+  // ── Step 3 (wait 600ms): teleport invisibly to bottom ────────────────────────
   setTimeout(function(){
     moving.style.transition='none';
     moving.getBoundingClientRect();
-    moving.style.transform='translateY('+totalDown+'px) scale(0.88)';
+    moving.style.transform='translateY('+totalDown+'px) scale(0.86)';
     moving.style.opacity='0';
-    moving.style.filter='blur(6px)';
-  }, 700);
+    moving.style.filter='blur(8px)';
+  }, 620);
 
-  // ── Phase 4 (730→1050ms): reappear at bottom ─────────────────────────────────
+  // ── Step 4 (wait 300ms after teleport): reappear at bottom ───────────────────
   setTimeout(function(){
-    moving.style.transition='transform 0.32s cubic-bezier(0.34,1.2,0.64,1), opacity 0.32s ease-out, filter 0.32s ease-out';
+    moving.style.transition='transform 0.3s cubic-bezier(0.34,1.2,0.64,1), opacity 0.3s ease-out, filter 0.3s ease-out';
     moving.getBoundingClientRect();
     moving.style.transform='translateY('+totalDown+'px) scale(1)';
     moving.style.opacity='1';
     moving.style.filter='blur(0px)';
-  }, 730);
+  }, 650);
 
-  // ── Phase 5 (1050→1500ms): other tiles slide up together ─────────────────────
+  // ── Step 5 (wait 300ms after reappear): all other tiles slide up together ─────
   setTimeout(function(){
     for(var i=1;i<tiles.length;i++){
-      tiles[i].style.transition='transform 0.4s cubic-bezier(0.4,0,0.2,1)';
+      tiles[i].style.transition='transform 0.35s cubic-bezier(0.4,0,0.2,1)';
       tiles[i].getBoundingClientRect();
       tiles[i].style.transform='translateY(-'+tileH+'px)';
     }
-  }, 1050);
+  }, 980);
 
-  // ── Phase 6 (1550ms): clean rebuild ──────────────────────────────────────────
+  // ── Clean rebuild after slide completes ───────────────────────────────────────
   setTimeout(function(){
     renderStack();
-  }, 1550);
+  }, 1380);
 }
 
 // ── Vertical stack renderer ───────────────────────────────────────────────────
