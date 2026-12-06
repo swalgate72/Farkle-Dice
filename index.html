@@ -1063,7 +1063,8 @@ function renderStackAnimated(prevIdx){
 
   var moving=tiles[0];
   var tileH=moving.offsetHeight+4; // height + gap
-  var totalDown=tileH*(tiles.length-1);
+  // Slot 5 in a 4-player game: one slot BELOW the last tile
+  var totalDown=tileH*tiles.length;
 
   moving.style.position='relative';
   moving.style.zIndex='20';
@@ -1109,8 +1110,13 @@ function renderStackAnimated(prevIdx){
     moving.style.filter='blur(0px)';
   }, 650);
 
-  // ── Step 5 (wait 300ms after reappear): all other tiles slide up together ─────
+  // ── Step 5 (wait 300ms after reappear): ALL tiles (including moving) slide up ──
   setTimeout(function(){
+    // moving tile goes from slot 5 → slot 4
+    moving.style.transition='transform 0.35s cubic-bezier(0.4,0,0.2,1)';
+    moving.getBoundingClientRect();
+    moving.style.transform='translateY('+(totalDown-tileH)+'px) scale(1)';
+    // others go up by one slot to fill the gap at slot 1
     for(var i=1;i<tiles.length;i++){
       tiles[i].style.transition='transform 0.35s cubic-bezier(0.4,0,0.2,1)';
       tiles[i].getBoundingClientRect();
