@@ -84,8 +84,8 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
 #strip-display.idle{color:rgba(255,255,255,0.22);font-size:24px;letter-spacing:4px;}
 #strip-display.scoring{color:#fff;letter-spacing:2px;}
 #strip-clear{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:10px;color:#888;font-family:'Cinzel',serif;font-size:14px;letter-spacing:1px;padding:11px 16px;}
-#strip-save{background:rgba(68,136,255,0.28);border:1.5px solid rgba(68,136,255,0.7);border-radius:10px;color:#fff;font-family:'Cinzel',serif;font-size:16px;font-weight:700;letter-spacing:2px;padding:11px 22px;box-shadow:0 0 14px rgba(68,136,255,0.35);transition:opacity 0.2s;}
-#strip-save:disabled{opacity:0.3;box-shadow:none;}
+.sc-btn-save{background:rgba(68,136,255,0.28);border-color:rgba(68,136,255,0.7);color:#fff;box-shadow:0 0 14px rgba(68,136,255,0.35);transition:opacity 0.2s;}
+.sc-btn-save:disabled{opacity:0.3;box-shadow:none;}
 #btn-row{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:6px 8px 14px;background:rgba(0,0,0,0.5);flex-shrink:0;}
 .sc-btn{border-radius:14px;padding:18px 2px;font-family:'Cinzel',serif;font-weight:700;font-size:14px;letter-spacing:1px;text-align:center;border:1.5px solid;min-height:100px;display:flex;align-items:center;justify-content:center;}
 .sc-btn-bust{background:rgba(180,40,40,0.2);border-color:rgba(255,80,80,0.4);color:#f88;}
@@ -317,7 +317,10 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
   <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:rgba(0,0,0,0.4);backdrop-filter:blur(8px);flex-shrink:0;z-index:10;">
     <button onclick="confirmQuit()" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#888;padding:6px 14px;font-size:13px;">Quit</button>
     <div id="sc-round-lbl" style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.5);text-align:center;"></div>
-    <button id="undo-btn" onclick="scorerUndo()" style="background:rgba(255,180,0,0.12);border:1px solid rgba(255,180,0,0.25);border-radius:8px;color:#fa8;padding:6px 12px;font-size:13px;font-family:'Cinzel',serif;letter-spacing:1px;opacity:0.3;transition:opacity 0.2s;display:flex;align-items:center;gap:5px;" disabled><span style="font-size:16px;">&#8592;</span> Undo</button>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button onclick="openScoresOverlay()" style="background:rgba(20,80,60,0.3);border:1px solid rgba(60,200,120,0.35);border-radius:8px;color:#6f9;padding:6px 12px;font-size:13px;font-family:'Cinzel',serif;letter-spacing:1px;">Scores</button>
+      <button id="undo-btn" onclick="scorerUndo()" style="background:rgba(255,180,0,0.12);border:1px solid rgba(255,180,0,0.25);border-radius:8px;color:#fa8;padding:6px 12px;font-size:13px;font-family:'Cinzel',serif;letter-spacing:1px;opacity:0.3;transition:opacity 0.2s;display:flex;align-items:center;gap:5px;" disabled><span style="font-size:16px;">&#8592;</span> Undo</button>
+    </div>
   </div>
   <!-- Order phase banner (shown before game starts) -->
   <div id="order-banner" style="display:none;">&#9651; DRAG TILES TO SET ORDER OF PLAY &#9661;</div>
@@ -332,7 +335,6 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
   <div id="score-strip" style="display:none;">
     <div id="strip-display" class="idle">FARKLE</div>
     <button id="strip-clear" onclick="stripClear()">CLEAR</button>
-    <button id="strip-save" onclick="stripSave()" disabled>SAVE</button>
   </div>
   <!-- Button row (hidden during order phase) -->
   <div id="btn-row" style="display:none;">
@@ -341,8 +343,8 @@ button:disabled{background:rgba(255,255,255,0.05)!important;color:#555!important
     <button class="sc-btn sc-btn-score" onclick="stripAdd(500)">500</button>
     <button class="sc-btn sc-btn-score" onclick="stripAdd(100)">100</button>
     <button class="sc-btn sc-btn-score" onclick="stripAdd(50)">50</button>
+    <button id="strip-save" class="sc-btn sc-btn-save" onclick="stripSave()" disabled>SAVE</button>
     <button class="sc-btn sc-btn-index" onclick="openScoringIndex()">INDEX</button>
-    <button class="sc-btn sc-btn-scores" onclick="openScoresOverlay()">SCORES</button>
   </div>
 </div>
 
